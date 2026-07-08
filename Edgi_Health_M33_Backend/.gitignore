@@ -1,0 +1,53 @@
+# Build outputs
+/build/
+/Debug/
+*.o
+*.obj
+*.out
+*.dep
+*.d
+*.i
+*.lib
+*.map
+*.elf
+*.hex
+*.axf
+*.uimg
+*.dblite
+.sconsign.dblite
+/makefile.targets
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE and local workspace files
+/.settings/
+.vscode/
+DebugConfig/
+RTE/
+settings/
+*.uvguix*
+
+# Logs and debug helpers
+JLinkLog.txt
+JLinkSettings.ini
+
+# Backup and temporary files
+*~
+*.bak
+*.old
+.DS_Store
+.DS_Store?
+.config [0-9]*
+Midea-X1
+
+# Tags and generated config variants
+GPATH
+GRTAGS
+GTAGS
+cconfig.h
+documentation/html/
+
+# Keep signed image if it is generated into the project root
+!proj_cm33_s_signed.hex

@@ -1,0 +1,2142 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>Lumora Health Cloud</title>
+  <link rel="icon" type="image/jpeg" href="/assets/ai_design_banner.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --copy: #fff;
+      --deep-copy: #182C41;
+      --muted-white: rgba(255, 255, 255, .72);
+      --glass-edge: linear-gradient(180deg,
+        rgba(255,255,255,.45) 0%, rgba(255,255,255,.15) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,.15) 80%, rgba(255,255,255,.45) 100%);
+      --ease: cubic-bezier(.4, 0, .2, 1);
+      --hero-ease: cubic-bezier(.2, .72, .18, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: "Instrument Serif", serif;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    input {
+      border: 0;
+      outline: 0;
+      color: inherit;
+      background: transparent;
+      min-width: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .font-body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    .material-symbols-rounded {
+      font-family: "Material Symbols Rounded";
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #000;
+      isolation: isolate;
+    }
+
+    .video-stack,
+    .video-stack video,
+    .scene-overlay,
+    .shade {
+      position: absolute;
+      inset: 0;
+    }
+
+    .video-stack {
+      z-index: 0;
+      background: #000;
+    }
+
+    .video-stack video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      filter: saturate(1.03) contrast(1.02) brightness(.94);
+      transition: opacity 1000ms ease-in-out;
+      transform: translateZ(0);
+      will-change: opacity;
+    }
+
+    .video-stack video.is-active {
+      opacity: 1;
+    }
+
+    .scene-overlay {
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transform: translateY(0) scale(1.03);
+      animation: trainBob 3s ease-in-out infinite;
+    }
+
+    @keyframes trainBob {
+      0%, 100% { transform: translateY(0) scale(1.03); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+
+    .shade {
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255,255,255,.12), transparent 26%),
+        linear-gradient(90deg, rgba(0,0,0,.58), rgba(0,0,0,.2) 48%, rgba(0,0,0,.64)),
+        linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.12) 36%, rgba(0,0,0,.66));
+      transition: background 700ms ease;
+    }
+
+    .app.is-deep .shade {
+      background:
+        linear-gradient(90deg, rgba(245,250,246,.36), rgba(255,255,255,.16) 54%, rgba(243,248,245,.34)),
+        linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.08) 45%, rgba(255,255,255,.18));
+    }
+
+    .login-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: clamp(24px, 5vw, 64px);
+      color: #18304a;
+      background:
+        radial-gradient(circle at 23% 18%, rgba(255,255,255,.36), transparent 24%),
+        radial-gradient(circle at 75% 78%, rgba(177,229,255,.24), transparent 30%),
+        linear-gradient(115deg, rgba(242,249,255,.58), rgba(255,255,255,.18) 52%, rgba(225,241,255,.38));
+      backdrop-filter: blur(10px) saturate(1.08);
+      -webkit-backdrop-filter: blur(10px) saturate(1.08);
+      transition: opacity 520ms var(--ease), transform 520ms var(--ease), visibility 520ms var(--ease);
+    }
+
+    .app.is-authenticated .login-screen {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.018);
+    }
+
+    .app:not(.is-authenticated) .content {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(.985);
+      filter: blur(8px);
+    }
+
+    .content {
+      transition: opacity 520ms var(--ease), transform 520ms var(--ease), filter 520ms var(--ease);
+    }
+
+    .login-shell {
+      width: min(1180px, 100%);
+      display: grid;
+      grid-template-columns: minmax(340px, .95fr) minmax(360px, .72fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .login-copy {
+      display: grid;
+      gap: 22px;
+      text-shadow: 0 18px 50px rgba(255,255,255,.22);
+    }
+
+    .login-kicker {
+      width: max-content;
+      max-width: 100%;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 15px;
+      border-radius: 999px;
+      color: rgba(24,48,74,.78);
+      background: rgba(255,255,255,.34);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.42);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .login-kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #6fe3b2;
+      box-shadow: 0 0 0 7px rgba(111,227,178,.17);
+    }
+
+    .login-copy h2 {
+      margin: 0;
+      max-width: 700px;
+      color: #172c43;
+      font-size: clamp(58px, 7.2vw, 106px);
+      font-weight: 400;
+      line-height: .95;
+      letter-spacing: 0;
+    }
+
+    .login-copy p {
+      max-width: 610px;
+      margin: 0;
+      color: rgba(24,48,74,.82);
+      font-size: clamp(15px, 1.25vw, 18px);
+      line-height: 1.75;
+    }
+
+    .login-banner-wrap {
+      width: min(620px, 100%);
+      padding: clamp(10px, 1.2vw, 16px);
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.68));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        0 24px 80px rgba(27,75,112,.18);
+      overflow: hidden;
+    }
+
+    .login-banner {
+      display: block;
+      width: 100%;
+      height: clamp(54px, 7vw, 86px);
+      object-fit: contain;
+    }
+
+    .login-card {
+      border-radius: 34px;
+      padding: clamp(24px, 3vw, 38px);
+      color: #17304a;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255,255,255,.6), transparent 34%),
+        linear-gradient(145deg, rgba(255,255,255,.48), rgba(255,255,255,.14));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.58),
+        0 34px 120px rgba(24,54,80,.22);
+    }
+
+    .login-card form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .login-card h3 {
+      margin: 0 0 6px;
+      color: #162c43;
+      font-size: clamp(34px, 3.2vw, 48px);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      color: rgba(24,48,74,.68);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .login-message {
+      min-height: 18px;
+      margin: -4px 0 0;
+      color: rgba(24,48,74,.62);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .login-message.is-error {
+      color: #ad5c65;
+    }
+
+    .login-message.is-ok {
+      color: #2e7f70;
+    }
+
+    .login-field {
+      display: grid;
+      gap: 8px;
+      color: rgba(24,48,74,.78);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .login-field input {
+      min-height: 54px;
+      border-radius: 18px;
+      padding: 0 18px;
+      color: #142b43;
+      background: rgba(255,255,255,.52);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.5),
+        inset 0 -18px 38px rgba(214,235,248,.16);
+    }
+
+    .login-field input:focus {
+      box-shadow:
+        inset 0 0 0 1.5px rgba(74,132,177,.58),
+        0 0 0 5px rgba(117,177,220,.18);
+    }
+
+    .login-submit {
+      min-height: 56px;
+      margin-top: 6px;
+      border-radius: 999px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, #174b78, #2b82a4 48%, #61c6b2);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 18px 46px rgba(30,94,128,.32);
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    .login-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 56px rgba(30,94,128,.38);
+    }
+
+    .login-settings-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .login-link-button {
+      min-height: 34px;
+      border-radius: 999px;
+      padding: 0 14px;
+      color: #2f6680;
+      background: rgba(255,255,255,.38);
+      border: 1px solid rgba(255,255,255,.62);
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+      transition: transform 220ms ease, background 220ms ease;
+    }
+
+    .login-link-button:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.56);
+    }
+
+    .credential-panel {
+      display: none;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.32);
+      border: 1px solid rgba(255,255,255,.56);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.44);
+    }
+
+    .credential-panel.is-open {
+      display: grid;
+    }
+
+    .credential-panel .login-field {
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .credential-panel .login-field input {
+      min-height: 44px;
+      border-radius: 15px;
+      padding: 0 14px;
+    }
+
+    .credential-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .credential-actions button {
+      min-height: 40px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .credential-secondary {
+      color: #476577;
+      background: rgba(255,255,255,.46);
+      border: 1px solid rgba(255,255,255,.64);
+    }
+
+    .credential-primary {
+      color: #ffffff;
+      background: linear-gradient(135deg, #5d9fc4, #62c7b4);
+      box-shadow: 0 12px 28px rgba(63,132,146,.22);
+    }
+
+    .login-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: rgba(24,48,74,.58);
+      font-size: 12px;
+    }
+
+    .login-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .login-meta span::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #61c6b2;
+    }
+
+    .signal-field {
+      --signal-a: rgba(184, 246, 219, .94);
+      --signal-b: rgba(166, 216, 255, .86);
+      --signal-c: rgba(255, 255, 255, .5);
+      --signal-panel: rgba(255, 255, 255, .06);
+      --signal-edge: rgba(255, 255, 255, .2);
+      position: relative;
+      grid-column: 2;
+      grid-row: 1 / 3;
+      z-index: 0;
+      width: 100%;
+      min-height: 310px;
+      height: clamp(320px, 38vh, 420px);
+      flex: 0 0 auto;
+      transform: translateY(0);
+      border-radius: 32px;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: .82;
+      background:
+        radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--signal-a) 36%, transparent), transparent 30%),
+        radial-gradient(circle at 82% 74%, color-mix(in srgb, var(--signal-b) 34%, transparent), transparent 34%),
+        linear-gradient(135deg, rgba(255,255,255,.08), var(--signal-panel));
+      box-shadow:
+        inset 0 0 0 1px var(--signal-edge),
+        inset 0 1px 0 rgba(255,255,255,.16),
+        0 34px 110px rgba(0,0,0,.24);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      transition: opacity 500ms ease, height 500ms var(--ease), margin 500ms var(--ease), background 650ms ease, box-shadow 650ms ease;
+    }
+
+    .app.mode-3 .signal-field {
+      opacity: 0;
+      min-height: 0;
+      height: 0;
+      margin-block: -4px;
+      box-shadow: none;
+    }
+
+    .app.mode-3 .focus-grid {
+      grid-row: 1 / 4;
+      align-self: center;
+    }
+
+    .signal-field::before,
+    .signal-field::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .signal-field::before {
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size: 54px 100%, 100% 42px;
+      mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+      opacity: .45;
+    }
+
+    .signal-field::after {
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(255,255,255,.18) 48%, transparent 100%);
+      transform: translateX(-100%);
+      animation: signalSweep 5s ease-in-out infinite;
+      opacity: .3;
+    }
+
+    @keyframes signalSweep {
+      0%, 12% { transform: translateX(-100%); }
+      58%, 100% { transform: translateX(100%); }
+    }
+
+    .app.mode-0 .signal-field {
+      --signal-a: rgba(187, 245, 220, .95);
+      --signal-b: rgba(178, 224, 255, .86);
+      --signal-panel: rgba(238, 255, 247, .09);
+      --signal-edge: rgba(224, 255, 241, .28);
+    }
+
+    .app.mode-1 .signal-field {
+      --signal-a: rgba(255, 134, 151, .9);
+      --signal-b: rgba(255, 216, 206, .75);
+      --signal-panel: rgba(255, 196, 203, .08);
+      --signal-edge: rgba(255, 196, 203, .26);
+    }
+
+    .app.mode-2 .signal-field {
+      --signal-a: rgba(170, 225, 255, .95);
+      --signal-b: rgba(222, 251, 255, .82);
+      --signal-panel: rgba(218, 247, 255, .08);
+      --signal-edge: rgba(196, 239, 255, .26);
+    }
+
+    .app.mode-3 .signal-field {
+      --signal-a: rgba(210, 226, 255, .92);
+      --signal-b: rgba(194, 255, 232, .8);
+      --signal-panel: rgba(226, 241, 255, .08);
+      --signal-edge: rgba(228, 241, 255, .24);
+    }
+
+    .signal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      mix-blend-mode: screen;
+    }
+
+    .signal-meta {
+      position: absolute;
+      left: 26px;
+      top: 22px;
+      z-index: 2;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: rgba(255,255,255,.78);
+      text-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .app.is-deep .signal-meta {
+      color: rgba(24,44,65,.72);
+      text-shadow: none;
+    }
+
+    .signal-meta strong {
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .signal-meta small {
+      font-size: 12px;
+      opacity: .68;
+    }
+
+    .heart-embed {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      z-index: 3;
+      width: min(218px, 26vw);
+      aspect-ratio: 1;
+      opacity: 0;
+      transform: translateY(-50%) scale(.9);
+      transition: opacity 520ms ease, transform 520ms var(--hero-ease);
+      pointer-events: none;
+    }
+
+    .app.mode-1 .heart-embed {
+      opacity: .96;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .clean-heart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 24px 38px rgba(128, 19, 45, .28));
+    }
+
+    .app.mode-1 .clean-heart {
+      animation: cleanHeartBeat 1320ms ease-in-out infinite;
+      transform-origin: 50% 56%;
+    }
+
+    @keyframes cleanHeartBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.075); }
+      28% { transform: scale(.985); }
+      42% { transform: scale(1.045); }
+      62% { transform: scale(1); }
+    }
+
+    .liquid-glass {
+      background: rgba(255, 255, 255, .01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, .1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: var(--glass-edge);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(18px, 3vw, 44px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: #fff;
+      flex: 0 0 auto;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 9px;
+      color: #fff;
+      font-size: clamp(22px, 2vw, 30px);
+      font-style: italic;
+      line-height: 1;
+      text-shadow: 0 10px 30px rgba(0,0,0,.24);
+    }
+
+    .logo small {
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-style: normal;
+      color: rgba(255,255,255,.68);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 48px;
+      border-radius: 999px;
+      padding: 5px;
+    }
+
+    .nav-pill button,
+    .nav-pill a {
+      min-height: 38px;
+      border-radius: 999px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: transparent;
+      color: rgba(255,255,255,.9);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 220ms var(--ease), background 220ms var(--ease), transform 220ms var(--ease);
+    }
+
+    .nav-pill button:hover,
+    .nav-pill a:hover {
+      color: #fff;
+      background: rgba(255,255,255,.1);
+      transform: translateY(-1px);
+    }
+
+    .nav-pill .solid {
+      color: #111;
+      background: #fff;
+      padding-inline: 18px;
+    }
+
+    .nav-pill button.is-active {
+      color: #111;
+      background: #fff;
+    }
+
+    .mobile-toggle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      display: none;
+      place-items: center;
+      background: transparent;
+      color: #fff;
+    }
+
+    .mobile-toggle .material-symbols-rounded {
+      position: absolute;
+      transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+    }
+
+    .mobile-toggle .close-icon {
+      opacity: 0;
+      transform: rotate(-90deg) scale(.75);
+    }
+
+    .app.menu-open .mobile-toggle .menu-icon {
+      opacity: 0;
+      transform: rotate(90deg) scale(.75);
+    }
+
+    .app.menu-open .mobile-toggle .close-icon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background: rgba(0,0,0,.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 500ms var(--ease);
+    }
+
+    .app.menu-open .mobile-menu {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-panel {
+      display: grid;
+      justify-items: center;
+      gap: 24px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .mobile-panel button {
+      background: transparent;
+      color: #fff;
+      font-size: 34px;
+      line-height: 1;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+    }
+
+    .app.menu-open .mobile-panel button {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .app.menu-open .mobile-panel button:nth-child(1) { transition-delay: 100ms; }
+    .app.menu-open .mobile-panel button:nth-child(2) { transition-delay: 150ms; }
+    .app.menu-open .mobile-panel button:nth-child(3) { transition-delay: 200ms; }
+    .app.menu-open .mobile-panel button:nth-child(4) { transition-delay: 250ms; }
+    .app.menu-open .mobile-panel button:nth-child(5) { transition-delay: 300ms; }
+
+    .mobile-panel .mobile-cta {
+      min-height: 46px;
+      border-radius: 999px;
+      padding: 0 22px;
+      color: #111;
+      background: #fff;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      transform: translateY(16px) scale(.92);
+      transition-delay: 350ms !important;
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--copy);
+      transition: color 700ms ease;
+      padding: 8px 0 6px;
+    }
+
+    .app.is-deep .hero {
+      color: var(--deep-copy);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(1460px, 100%);
+      display: grid;
+      grid-template-columns: minmax(300px, .68fr) minmax(720px, 1.32fr);
+      grid-template-rows: auto auto auto auto;
+      align-items: center;
+      column-gap: clamp(28px, 4.6vw, 72px);
+      row-gap: clamp(12px, 1.8vh, 20px);
+      text-align: left;
+    }
+
+    .badge {
+      min-height: 34px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: currentColor;
+      font-size: 13px;
+      font-weight: 500;
+      animation: riseIn 760ms var(--hero-ease) both;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffd36b;
+      box-shadow: 0 0 0 0 rgba(255,211,107,.24);
+      animation: dotPulse 2.2s ease-in-out infinite;
+    }
+
+    .live-dot.live {
+      background: #76f7b2;
+      box-shadow: 0 0 0 0 rgba(118,247,178,.24);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(.92); box-shadow: 0 0 0 0 rgba(255,255,255,.22); }
+      50% { transform: scale(1.14); box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+    }
+
+    h1 {
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+      max-width: 500px;
+      color: currentColor;
+      font-size: clamp(58px, 6.4vw, 94px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: 0;
+      text-wrap: balance;
+      animation: riseIn 820ms var(--hero-ease) 120ms both;
+    }
+
+    .subtext {
+      grid-column: 1;
+      grid-row: 2;
+      max-width: 500px;
+      margin: 0;
+      color: currentColor;
+      opacity: .82;
+      font-size: clamp(14px, 1.6vw, 17px);
+      font-weight: 400;
+      line-height: 1.72;
+      animation: riseIn 820ms var(--hero-ease) 220ms both;
+    }
+
+    .endpoint-pill {
+      grid-column: 2;
+      grid-row: 4;
+      width: min(440px, 100%);
+      min-height: 48px;
+      border-radius: 999px;
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 7px 6px 18px;
+      color: currentColor;
+      animation: riseIn 820ms var(--hero-ease) 320ms both;
+    }
+
+    .endpoint-pill input {
+      width: 100%;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      color: currentColor;
+      opacity: .88;
+    }
+
+    .endpoint-pill button {
+      min-height: 36px;
+      border-radius: 999px;
+      padding: 0 17px;
+      color: #111;
+      background: #fff;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .focus-grid {
+      grid-column: 2;
+      grid-row: 3;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 1.5vw, 20px);
+      animation: riseIn 820ms var(--hero-ease) 420ms both;
+    }
+
+    .focus-card {
+      min-height: clamp(148px, 13.5vh, 170px);
+      border-radius: 26px;
+      padding: clamp(20px, 1.8vw, 24px);
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+      color: currentColor;
+      text-align: left;
+      background:
+        radial-gradient(circle at 16% 10%, rgba(255,255,255,.2), transparent 34%),
+        radial-gradient(circle at 88% 92%, rgba(255,255,255,.09), transparent 30%),
+        rgba(255,255,255,.035);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,.16),
+        0 22px 70px rgba(0,0,0,.18);
+    }
+
+    .focus-card span {
+      font-family: system-ui, sans-serif;
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 650;
+      text-transform: uppercase;
+      opacity: .62;
+    }
+
+    .focus-card strong {
+      font-size: clamp(46px, 4.8vw, 68px);
+      font-weight: 400;
+      line-height: .95;
+    }
+
+    .focus-card small {
+      font-family: system-ui, sans-serif;
+      font-size: clamp(12px, .95vw, 14px);
+      line-height: 1.25;
+      opacity: .72;
+    }
+
+    .switcher {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 26px);
+      color: currentColor;
+      animation: riseIn 820ms var(--hero-ease) 520ms both;
+    }
+
+    .switcher button {
+      background: transparent;
+      color: currentColor;
+      border-bottom: 1.5px solid transparent;
+      padding: 8px 2px 9px;
+      font-family: system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 650;
+      opacity: .5;
+      transition: opacity 220ms ease, border-color 220ms ease, transform 220ms ease;
+    }
+
+    .switcher button:hover {
+      opacity: .8;
+      transform: translateY(-1px);
+    }
+
+    .switcher button.is-active {
+      opacity: 1;
+      border-color: currentColor;
+    }
+
+    .stats {
+      display: none;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      color: rgba(255,255,255,.7);
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .stats .divider {
+      opacity: .42;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(22px); filter: blur(10px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    @media (max-width: 1180px) {
+      .hero-inner {
+        width: min(1060px, 100%);
+        grid-template-columns: minmax(260px, .72fr) minmax(560px, 1.28fr);
+        column-gap: 24px;
+      }
+
+      .signal-field {
+        min-height: 290px;
+        height: clamp(300px, 40vh, 405px);
+      }
+
+      h1 {
+        font-size: clamp(50px, 6vw, 78px);
+      }
+
+      .subtext {
+        font-size: 14px;
+      }
+
+      .focus-card {
+        min-height: clamp(144px, 14vh, 170px);
+        padding: 20px;
+      }
+
+      .focus-card strong {
+        font-size: clamp(42px, 5vw, 62px);
+      }
+    }
+
+    @media (max-width: 860px) {
+      html,
+      body,
+      .app,
+      .content,
+      .hero,
+      .hero-inner {
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      .app {
+        min-height: 620px;
+      }
+
+      .login-screen {
+        padding: 18px;
+        overflow-y: auto;
+      }
+
+      .login-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      .login-copy {
+        gap: 14px;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .login-kicker {
+        min-height: 30px;
+        font-size: 12px;
+      }
+
+      .login-copy h2 {
+        font-size: clamp(42px, 13vw, 62px);
+      }
+
+      .login-copy p {
+        max-width: 340px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .login-banner-wrap {
+        width: min(360px, 100%);
+        border-radius: 18px;
+      }
+
+      .login-banner {
+        height: 50px;
+      }
+
+      .login-card {
+        width: min(380px, 100%);
+        justify-self: center;
+        border-radius: 26px;
+        padding: 22px;
+      }
+
+      .login-card h3 {
+        font-size: 34px;
+      }
+
+      .content {
+        padding: 18px 16px 16px;
+      }
+
+      .nav-pill {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: grid;
+      }
+
+      .hero {
+        padding-top: 8px;
+      }
+
+      .signal-field {
+        grid-column: 1;
+        grid-row: 3;
+        width: min(560px, 92vw);
+        min-height: 205px;
+        height: clamp(215px, 30vh, 280px);
+        top: auto;
+        border-radius: 24px;
+        opacity: .72;
+      }
+
+      .signal-meta {
+        left: 14px;
+        top: 12px;
+        gap: 7px;
+      }
+
+      .signal-meta strong {
+        font-size: 12px;
+      }
+
+      .signal-meta small {
+        font-size: 10px;
+      }
+
+      .heart-embed {
+        display: none;
+      }
+
+      .hero-inner {
+        width: 100%;
+        max-width: calc(100vw - 32px);
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto auto;
+        justify-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+
+      .app.mode-3 .signal-field {
+        height: 0;
+        min-height: 0;
+      }
+
+      .app.mode-3 .focus-grid {
+        grid-row: 3;
+        align-self: auto;
+      }
+
+      h1 {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: clamp(38px, 12vw, 58px);
+      }
+
+      .subtext {
+        grid-column: 1;
+        grid-row: 2;
+        width: 100%;
+        max-width: min(340px, calc(100vw - 40px));
+        font-size: 14px;
+        line-height: 1.44;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .endpoint-pill {
+        width: min(320px, 100%);
+        min-height: 46px;
+        padding: 5px 6px 5px 13px;
+      }
+
+      .endpoint-pill button {
+        min-height: 34px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+
+      .endpoint-pill input {
+        font-size: 12px;
+      }
+
+      .focus-grid {
+        grid-column: 1;
+        grid-row: 4;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        inline-size: calc(100vw - 32px);
+        max-inline-size: 100%;
+        min-width: 0;
+        justify-self: center;
+        gap: 10px;
+      }
+
+      .focus-card {
+        min-width: 0;
+        min-height: clamp(126px, 16vh, 154px);
+        border-radius: 22px;
+        padding: 16px;
+        gap: 12px;
+      }
+
+      .focus-card strong {
+        font-size: clamp(38px, 10.5vw, 54px);
+      }
+
+      .switcher {
+        grid-column: 1;
+        grid-row: 5;
+        max-width: 340px;
+        gap: 7px 14px;
+      }
+
+      .switcher button {
+        font-size: 12px;
+      }
+
+      .stats {
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .stats .divider {
+        display: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .login-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .badge {
+        max-width: 340px;
+        font-size: 12px;
+      }
+
+      .focus-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .focus-card strong {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="app" id="app" aria-label="Lumora Health Cloud">
+    <div class="video-stack" id="videoStack" aria-hidden="true"></div>
+    <img class="scene-overlay" src="https://soft-zoom-63098134.figma.site/_assets/v11/0b4a435b2df2747593c43d7a1c9b4578f7d8d90c.png" alt="">
+    <div class="shade"></div>
+
+    <div class="login-screen" id="loginScreen" aria-label="浜戠鐧诲綍">
+      <div class="login-shell">
+        <section class="login-copy" aria-label="绯荤粺浠嬬粛">
+          <div class="login-kicker font-body">AI Health Cloud 路 Secure Access</div>
+          <h2>鍖荤枟浜戠<br>鐩戞祴绯荤粺</h2>
+          <p class="font-body">鐧诲綍鍚庤繘鍏ュ疄鏃舵暟鎹ぇ灞忥紝娓╂箍搴︺€佸績鐜囥€佽姘у拰璁惧鐘舵€佷細鎸佺画淇濇寔浜戠鍒锋柊锛屾柟渚胯法璁惧鏌ョ湅鍋ュ悍鐩戞祴璁板綍銆?/p>
+          <div class="login-banner-wrap">
+            <img class="login-banner" src="/assets/ai_design_banner.jpg" alt="AI璧嬭兘璁捐锛岃璁＄偣浜瓵I">
+          </div>
+        </section>
+
+        <section class="login-card liquid-glass" aria-label="鐧诲綍琛ㄥ崟">
+          <h3>浜戠鐧诲綍</h3>
+          <form id="loginForm" autocomplete="off">
+            <label class="login-field font-body">
+              璐﹀彿
+              <input id="loginUser" type="text" value="health-cloud" aria-label="璐﹀彿">
+            </label>
+            <label class="login-field font-body">
+              瀵嗙爜
+              <input id="loginPass" type="password" value="CHANGE_ME" aria-label="瀵嗙爜">
+            </label>
+            <div class="login-message font-body" id="loginMessage" role="status" aria-live="polite"></div>
+            <button class="login-submit" type="submit">杩涘叆浜戠鐩戞祴</button>
+          </form>
+          <div class="login-settings-row">
+            <button class="login-link-button font-body" id="credentialToggle" type="button">淇敼璐﹀彿/瀵嗙爜</button>
+          </div>
+          <div class="credential-panel" id="credentialPanel" aria-hidden="true">
+            <label class="login-field font-body">
+              鏂拌处鍙?              <input id="credentialUser" type="text" autocomplete="off" aria-label="鏂拌处鍙?>
+            </label>
+            <label class="login-field font-body">
+              鏂板瘑鐮?              <input id="credentialPass" type="password" autocomplete="new-password" aria-label="鏂板瘑鐮?>
+            </label>
+            <label class="login-field font-body">
+              纭瀵嗙爜
+              <input id="credentialPassConfirm" type="password" autocomplete="new-password" aria-label="纭瀵嗙爜">
+            </label>
+            <div class="credential-actions">
+              <button class="credential-secondary font-body" id="credentialCancel" type="button">鍙栨秷</button>
+              <button class="credential-primary font-body" id="credentialSave" type="button">淇濆瓨</button>
+            </div>
+          </div>
+          <div class="login-meta font-body">
+            <span>鏈湴浜戠鍦ㄧ嚎</span>
+            <span>涓婁紶鎺ュ彛淇濇寔杩愯</span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+      <div class="mobile-panel">
+        <button type="button" data-mobile-mode="0">娓╂箍搴?/button>
+        <button type="button" data-mobile-mode="1">蹇冪巼</button>
+        <button type="button" data-mobile-mode="2">琛€姘?/button>
+        <button type="button" data-mobile-mode="3">璁惧鐘舵€?/button>
+        <button class="mobile-cta" type="button" id="mobileCopy">Copy Upload URL</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <nav class="nav">
+        <a class="logo" href="#" aria-label="Lumora Health">
+          Lumora
+          <small>Health Cloud</small>
+        </a>
+
+        <div class="nav-pill liquid-glass font-body">
+          <button type="button" data-mode="0">娓╂箍搴?/button>
+          <button type="button" data-mode="1">蹇冪巼</button>
+          <button type="button" data-mode="2">琛€姘?/button>
+          <button type="button" data-mode="3">璁惧鐘舵€?/button>
+        </div>
+
+        <button class="mobile-toggle liquid-glass" id="mobileToggle" type="button" aria-label="Open menu">
+          <span class="material-symbols-rounded menu-icon">menu</span>
+          <span class="material-symbols-rounded close-icon">close</span>
+        </button>
+      </nav>
+
+      <main class="hero" id="hero">
+        <div class="hero-inner">
+          <div class="badge liquid-glass font-body">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="badgeText">Local cloud waiting for health signals</span>
+          </div>
+
+          <h1 id="headline">Clarity in a Medical<br>Signal Universe</h1>
+
+          <p class="subtext font-body" id="subtext">
+            Rise above noisy serial logs and scattered sensor values. Lumora turns every upload into a calm, cinematic health signal that is easy to understand at a glance.
+          </p>
+
+          <div class="signal-field" id="signalField" aria-hidden="true">
+            <canvas class="signal-canvas" id="signalCanvas"></canvas>
+            <div class="signal-meta font-body">
+              <strong id="signalTitle">娓╂箍搴︽尝褰?/strong>
+              <small id="signalLegend">娓╁害 / 婀垮害</small>
+            </div>
+            <div class="heart-embed" id="heartEmbed">
+              <svg class="clean-heart" viewBox="0 0 256 236" role="img" aria-label="Heart">
+                <defs>
+                  <linearGradient id="cleanHeartFill" x1="48" y1="18" x2="208" y2="222" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ff8fa4"/>
+                    <stop offset=".48" stop-color="#f04f76"/>
+                    <stop offset="1" stop-color="#b91443"/>
+                  </linearGradient>
+                </defs>
+                <path fill="url(#cleanHeartFill)" d="M128 222C76 177 24 139 24 84c0-34 27-62 61-62 20 0 35 9 43 25 8-16 23-25 43-25 34 0 61 28 61 62 0 55-52 93-104 138Z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="endpoint-pill liquid-glass">
+            <input id="endpointInput" class="font-body" value="http://YOUR_SERVER_IP/api/health" readonly aria-label="Board upload endpoint">
+            <button type="button" id="copyEndpoint">Copy URL</button>
+          </div>
+
+          <div class="focus-grid" id="focusGrid">
+            <article class="focus-card liquid-glass">
+              <span id="cardLabel0">Health Score</span>
+              <strong id="cardValue0">--</strong>
+              <small id="cardHint0">Waiting for cloud data</small>
+            </article>
+            <article class="focus-card liquid-glass">
+              <span id="cardLabel1">Heart</span>
+              <strong id="cardValue1">--</strong>
+              <small id="cardHint1">BPM</small>
+            </article>
+            <article class="focus-card liquid-glass">
+              <span id="cardLabel2">Oxygen</span>
+              <strong id="cardValue2">--</strong>
+              <small id="cardHint2">SpO2</small>
+            </article>
+            <article class="focus-card liquid-glass">
+              <span id="cardLabel3">Records</span>
+              <strong id="cardValue3">0</strong>
+              <small id="cardHint3">Saved locally</small>
+            </article>
+          </div>
+
+          <div class="switcher font-body" id="switcher" aria-label="Health scene switcher"></div>
+        </div>
+      </main>
+
+      <footer class="stats font-body" aria-label="Health stats">
+        <span id="statA">0 Records</span>
+        <span class="divider">|</span>
+        <span id="statB">HR -- BPM</span>
+        <span class="divider">|</span>
+        <span id="statC">SpO2 --%</span>
+        <span class="divider">|</span>
+        <span id="statD">Cloud Idle</span>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const app = $("app");
+    const videoUrls = [
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081127_0992a171-d3c6-4978-8213-0ec5df8b6d63.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_092026_dd05b805-ea0f-40b2-8c52-332b88502592.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081042_df7202bf-bd80-4b2b-bbc6-1f09ba2870e9.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_081127_0992a171-d3c6-4978-8213-0ec5df8b6d63.mp4"
+    ];
+    const modeLabels = ["娓╂箍搴?, "蹇冪巼", "琛€姘?, "璁惧鐘舵€?];
+    const modeClasses = modeLabels.map((_, index) => `mode-${index}`);
+    const signalCopy = [
+      { title: "娓╂箍搴︽尝褰?, legend: "娓╁害 / 婀垮害" },
+      { title: "蹇冪巼娉㈠舰", legend: "BPM / 鏈夋晥浣╂埓" },
+      { title: "琛€姘ф尝褰?, legend: "SpO2 / 鍛煎惛鑺傚緥" },
+      { title: "", legend: "" }
+    ];
+    const signalPalette = [
+      ["rgba(184,246,219,.95)", "rgba(166,216,255,.86)", "rgba(255,255,255,.48)"],
+      ["rgba(255,137,151,.95)", "rgba(255,219,208,.78)", "rgba(255,255,255,.48)"],
+      ["rgba(160,224,255,.95)", "rgba(228,251,255,.82)", "rgba(255,255,255,.46)"],
+      ["rgba(229,232,255,.92)", "rgba(190,244,230,.82)", "rgba(255,255,255,.44)"]
+    ];
+    let activeVideo = 0;
+    let isTransitioning = false;
+    let transitionTimer = 0;
+    let videoPauseTimer = 0;
+    let waveAnimation = 0;
+    let lastWavePaint = 0;
+    let latestRecords = [];
+    let latestRow = {};
+    const fixedCredentials = { user: "health-cloud", pass: "CHANGE_ME" };
+    let runtimeCredentials = { user: "health-cloud", pass: "CHANGE_ME" };
+    const credentialStoreKey = "edgi-health-cloud-access";
+
+    function preferredBoardHost() {
+      const host = window.location.hostname;
+      if (!host || host === "127.0.0.1" || host === "localhost") return "192.168.137.1";
+      return host;
+    }
+
+    function boardEndpoint() {
+      const host = preferredBoardHost();
+      const port = window.location.port;
+      if (host === "192.168.137.1") return `http://${host}:8090/api/health`;
+      if (port && port !== "80" && port !== "443") return `http://${host}:${port}/api/health`;
+      return `http://${host}/api/health`;
+    }
+
+    function valueOf(row, key) {
+      const value = Number(row && row[key]);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function fmt(value, digits = 0) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return "--";
+      return number.toFixed(digits);
+    }
+
+    function parseServerTime(value) {
+      if (!value) return NaN;
+      return Date.parse(String(value).replace(" ", "T"));
+    }
+
+    function uploadLive(row) {
+      const timestamp = parseServerTime(row && row.server_time);
+      return Number.isFinite(timestamp) && Date.now() - timestamp <= 10000;
+    }
+
+    function vitalValid(row) {
+      if (!row) return false;
+      const flags = Number(row.valid_flags || 0);
+      const age = Number(row.hr_spo2_updated_ms || 0);
+      const hr = valueOf(row, "heart_rate_bpm");
+      const spo2 = valueOf(row, "spo2_pct");
+      return Boolean(flags & 4) &&
+        age > 0 &&
+        hr != null && spo2 != null &&
+        hr >= 35 && hr <= 220 &&
+        spo2 >= 70 && spo2 <= 100;
+    }
+
+    function batteryVoltage(mv) {
+      const value = Number(mv);
+      return Number.isFinite(value) ? (value / 1000).toFixed(2) : "--";
+    }
+
+    function batteryPercent(mv) {
+      const value = Number(mv);
+      if (!Number.isFinite(value)) return null;
+      return Math.max(0, Math.min(100, (value - 3300) * 100 / 900));
+    }
+
+    function motionMagnitude(row) {
+      const x = valueOf(row, "acc_x_mg") || 0;
+      const y = valueOf(row, "acc_y_mg") || 0;
+      const z = valueOf(row, "acc_z_mg") || 0;
+      const mag = Math.sqrt(x * x + y * y + z * z) / 1000;
+      return Number.isFinite(mag) ? mag : null;
+    }
+
+    function poseState(row) {
+      const x = Math.abs(valueOf(row, "acc_x_mg") || 0);
+      const y = Math.abs(valueOf(row, "acc_y_mg") || 0);
+      const z = Math.abs(valueOf(row, "acc_z_mg") || 0);
+      if (!x && !y && !z) return "--";
+      if (z > 820 && x < 620 && y < 620) return "Flat";
+      if ((x > 650 || y > 650) && z < 760) return "Upright";
+      return "Moving";
+    }
+
+    function healthScore(row) {
+      if (!row || !row.server_time) return null;
+      const hasVitals = vitalValid(row);
+      const hr = hasVitals ? valueOf(row, "heart_rate_bpm") : null;
+      const spo2 = hasVitals ? valueOf(row, "spo2_pct") : null;
+      const temp = valueOf(row, "temperature_c");
+      const humi = valueOf(row, "humidity_pct");
+      const bat = batteryPercent(row.battery_mv);
+      let score = hasVitals ? 92 : 76;
+      if (hr != null) score -= Math.min(18, Math.abs(hr - 76) * .45);
+      if (spo2 != null && spo2 < 96) score -= (96 - spo2) * 6;
+      if (temp != null && (temp < 18 || temp > 32)) score -= 5;
+      if (humi != null && (humi < 35 || humi > 70)) score -= 4;
+      if (bat != null && bat < 15) score -= 5;
+      return Math.max(0, Math.min(99, Math.round(score)));
+    }
+
+    function setupVideos() {
+      const stack = $("videoStack");
+      stack.innerHTML = "";
+      videoUrls.forEach((src, index) => {
+        const video = document.createElement("video");
+        video.src = src;
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.autoplay = index === activeVideo;
+        video.preload = index === activeVideo ? "auto" : "metadata";
+        video.disablePictureInPicture = true;
+        video.className = index === activeVideo ? "is-active" : "";
+        stack.appendChild(video);
+        if (index === activeVideo) playVideo(video);
+      });
+    }
+
+    function playVideo(video) {
+      if (!video) return;
+      video.preload = "auto";
+      const playPromise = video.play();
+      if (playPromise) playPromise.catch(() => {});
+    }
+
+    function pauseInactiveVideos() {
+      document.querySelectorAll(".video-stack video").forEach((video, index) => {
+        if (index === activeVideo) return;
+        video.pause();
+        video.preload = "metadata";
+      });
+    }
+
+    function syncVideos(previousIndex = null) {
+      clearTimeout(videoPauseTimer);
+      document.querySelectorAll(".video-stack video").forEach((video, index) => {
+        const isActive = index === activeVideo;
+        video.classList.toggle("is-active", isActive);
+        if (isActive) {
+          playVideo(video);
+          return;
+        }
+        if (index !== previousIndex) {
+          video.pause();
+          video.preload = "metadata";
+        }
+      });
+      videoPauseTimer = window.setTimeout(pauseInactiveVideos, 420);
+    }
+
+    function setupSwitcher() {
+      const switcher = $("switcher");
+      switcher.innerHTML = modeLabels.map((label, index) => (
+        `<button type="button" data-switch="${index}">${label}</button>`
+      )).join("");
+      switcher.querySelectorAll("[data-switch]").forEach(button => {
+        button.addEventListener("click", () => switchMode(Number(button.dataset.switch)));
+      });
+      document.querySelectorAll("[data-mode]").forEach(button => {
+        button.addEventListener("click", () => switchMode(Number(button.dataset.mode)));
+      });
+      document.querySelectorAll("[data-mobile-mode]").forEach(button => {
+        button.addEventListener("click", () => {
+          switchMode(Number(button.dataset.mobileMode));
+          closeMenu();
+        });
+      });
+    }
+
+    function switchMode(index) {
+      const next = Math.max(0, Math.min(modeLabels.length - 1, index));
+      if (next === activeVideo) return;
+      const previous = activeVideo;
+      activeVideo = next;
+      isTransitioning = true;
+      renderMode();
+      syncVideos(previous);
+      clearTimeout(transitionTimer);
+      transitionTimer = window.setTimeout(() => { isTransitioning = false; }, 520);
+    }
+
+    function setText(id, value) {
+      const node = $(id);
+      if (node) node.textContent = value == null || value === "" ? "--" : String(value);
+    }
+
+    function metricData(row) {
+      const hasVitals = vitalValid(row);
+      const hr = hasVitals ? valueOf(row, "heart_rate_bpm") : null;
+      const spo2 = hasVitals ? valueOf(row, "spo2_pct") : null;
+      const temp = valueOf(row, "temperature_c");
+      const humi = valueOf(row, "humidity_pct");
+      const battery = batteryPercent(row && row.battery_mv);
+      const motion = motionMagnitude(row);
+      const score = healthScore(row);
+      const live = uploadLive(row);
+      return { hasVitals, hr, spo2, temp, humi, battery, motion, score, live };
+    }
+
+    function visibleSignalRows() {
+      const rows = latestRecords.length ? latestRecords.slice(-90) : (latestRow && latestRow.server_time ? [latestRow] : []);
+      return rows.length ? rows : [];
+    }
+
+    function seriesValues(rows, key, guardVitals = false) {
+      return rows
+        .map(row => guardVitals && !vitalValid(row) ? null : valueOf(row, key))
+        .filter(value => Number.isFinite(value));
+    }
+
+    function signalSeries() {
+      const rows = visibleSignalRows();
+      if (activeVideo === 0) {
+        return [
+          { values: seriesValues(rows, "temperature_c"), range: [18, 34], color: signalPalette[0][0], width: 2.4, label: "娓╁害" },
+          { values: seriesValues(rows, "humidity_pct"), range: [35, 75], color: signalPalette[0][1], width: 2, label: "婀垮害" }
+        ];
+      }
+      if (activeVideo === 1) {
+        return [
+          { values: seriesValues(rows, "heart_rate_bpm", true), range: [45, 145], color: signalPalette[1][0], width: 2.8, label: "蹇冪巼" }
+        ];
+      }
+      if (activeVideo === 2) {
+        return [
+          { values: seriesValues(rows, "spo2_pct", true), range: [88, 100], color: signalPalette[2][0], width: 2.8, label: "琛€姘? }
+        ];
+      }
+      return [];
+    }
+
+    function resizeSignalCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(1, Math.round(rect.width * ratio));
+      const height = Math.max(1, Math.round(rect.height * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawWaitingSignal(ctx, width, height, phase, color) {
+      const pad = 26;
+      const center = height * .58;
+      ctx.save();
+      ctx.globalAlpha = .72;
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = color;
+      ctx.setLineDash([6, 10]);
+      ctx.beginPath();
+      for (let x = pad; x <= width - pad; x += 8) {
+        const y = center + Math.sin(x * .045 + phase) * 4;
+        x === pad ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawSeries(ctx, width, height, series, phase, index) {
+      const values = series.values.slice(-90);
+      const color = series.color || "rgba(255,255,255,.8)";
+      if (values.length < 2) {
+        drawWaitingSignal(ctx, width, height, phase + index, color);
+        return;
+      }
+
+      const padX = 26;
+      const padY = 34;
+      const min = series.range[0];
+      const max = series.range[1];
+      const usableW = width - padX * 2;
+      const usableH = height - padY * 2;
+      const points = values.map((value, i) => {
+        const x = padX + usableW * (i / Math.max(1, values.length - 1));
+        const normalized = Math.max(0, Math.min(1, (value - min) / (max - min)));
+        const drift = Math.sin(i * .46 + phase + index * 1.6) * (activeVideo === 0 ? 3.5 : 5.5);
+        const y = padY + (1 - normalized) * usableH + drift;
+        return [x, y];
+      });
+
+      ctx.save();
+      ctx.globalAlpha = .18;
+      ctx.lineWidth = series.width + 8;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+
+      ctx.globalAlpha = .92;
+      ctx.lineWidth = series.width;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+
+      const last = points[points.length - 1];
+      ctx.globalAlpha = .75;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(last[0], last[1], 3.6 + Math.sin(phase * 1.6) * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSignalFrame(time = 0) {
+      const canvas = $("signalCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = resizeSignalCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+      if (activeVideo > 2) return;
+
+      const phase = time * .002;
+      const palette = signalPalette[activeVideo] || signalPalette[0];
+      const glow = ctx.createRadialGradient(width * .54, height * .42, 12, width * .54, height * .42, Math.max(width, height) * .62);
+      glow.addColorStop(0, palette[2]);
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      signalSeries().forEach((series, index) => drawSeries(ctx, width, height, series, phase, index));
+    }
+
+    function animateSignals(time) {
+      if (!lastWavePaint || time - lastWavePaint > 32) {
+        drawSignalFrame(time);
+        lastWavePaint = time;
+      }
+      waveAnimation = requestAnimationFrame(animateSignals);
+    }
+
+    function updateSignalLayer() {
+      const copy = signalCopy[activeVideo] || signalCopy[0];
+      setText("signalTitle", copy.title);
+      setText("signalLegend", copy.legend);
+      drawSignalFrame(performance.now());
+    }
+
+    function modeContent(row) {
+      const data = metricData(row);
+      const count = latestRecords.length;
+      const latestTime = row && row.server_time ? row.server_time : "--";
+      const clock = latestTime && latestTime !== "--" ? latestTime.slice(11) : "--";
+      const date = latestTime && latestTime !== "--" ? latestTime.slice(0, 10) : "绛夊緟涓婁紶";
+      const comfort = data.temp != null && data.humi != null && data.temp >= 18 && data.temp <= 32 && data.humi >= 35 && data.humi <= 70 ? "鑸掗€? : "娉㈠姩";
+      const valid = data.hasVitals ? "鏈夋晥" : "寰呬僵鎴?;
+      const pages = [
+        {
+          headline: "娓╂箍搴?br>鎶ょ悊鐜",
+          subtext: "杩欎竴椤靛搴旀澘瀛愪笂鐨勬俯婀垮害鐣岄潰锛岀敤鏉ュ憟鐜版姢鐞嗙幆澧冪殑娓╁害銆佹箍搴﹀拰鑸掗€傜姸鎬侊紝渚夸簬蹇€熷垽鏂綋鍓嶇幆澧冩槸鍚﹂€傚疁銆?,
+          cards: [
+            ["娓╁害", data.temp == null ? "--" : fmt(data.temp, 1), "鈩?],
+            ["婀垮害", data.humi == null ? "--" : fmt(data.humi, 1), "%"],
+            ["鐜", comfort, "care climate"],
+            ["璁板綍", count, "local samples"]
+          ]
+        },
+        {
+          headline: "蹇冪巼<br>瀹炴椂鐩戞祴",
+          subtext: "杩欎竴椤靛搴旀澘瀛愪笂鐨勫績鐜囩晫闈€傚彧鏈夊湪鏈夋晥浣╂埓骞朵笖蹇冪巼琛€姘ф爣蹇楁湁鏁堟椂锛屽績鐜囨暟鍊兼墠浼氱偣浜紝閬垮厤鎶婃棤鏁堣鏁拌鍒や负鐪熷疄蹇冪巼銆?,
+          cards: [
+            ["蹇冪巼", data.hr == null ? "--" : fmt(data.hr), "BPM"],
+            ["浣撳緛", valid, "valid flag"],
+            ["鏇存柊", row.hr_spo2_updated_ms == null ? "--" : `${row.hr_spo2_updated_ms}ms`, "sensor age"],
+            ["鏈€杩?, clock, date]
+          ]
+        },
+        {
+          headline: "琛€姘?br>鐙珛鏌ョ湅",
+          subtext: "杩欎竴椤靛搴旀澘瀛愪笂鐨勮姘х晫闈€傝姘у拰蹇冪巼浣跨敤鍚屼竴濂楁湁鏁堜僵鎴翠繚鎶わ紝澶规寔绋冲畾鍚庝細鑷姩鍒囨崲涓烘湁鏁堣鏁般€?,
+          cards: [
+            ["琛€姘?, data.spo2 == null ? "--" : fmt(data.spo2), "% SpO2"],
+            ["鐘舵€?, data.spo2 == null ? "寰呮祴" : (data.spo2 >= 95 ? "鑹ソ" : "鍋忎綆"), "oxygen state"],
+            ["蹇冪巼", data.hr == null ? "--" : fmt(data.hr), "BPM"],
+            ["鏈€杩?, clock, date]
+          ]
+        },
+        {
+          headline: "璁惧鐘舵€?br>杩愯姒傝",
+          subtext: "杩欎竴椤靛搴旀澘瀛愪笂鐨勮澶囩姸鎬併€傝繖閲岄泦涓憟鐜扮數姹犵數鍘嬨€佷及绠楃數閲忋€佸Э鎬佸拰涓夎酱杩愬姩寮哄害锛屼究浜庨殢鏃剁‘璁よ澶囪繍琛屾儏鍐点€?,
+          cards: [
+            ["鐢垫睜", batteryVoltage(row.battery_mv), "V"],
+            ["鐢甸噺", data.battery == null ? "--" : `${Math.round(data.battery)}%`, "estimated"],
+            ["濮挎€?, poseState(row), "IMU state"],
+            ["杩愬姩", data.motion == null ? "--" : fmt(data.motion, 2), "g"]
+          ]
+        }
+      ];
+      return pages[activeVideo] || pages[0];
+    }
+
+    function renderMode() {
+      const content = modeContent(latestRow || {});
+      app.classList.remove(...modeClasses);
+      app.classList.add(`mode-${activeVideo}`);
+      app.classList.toggle("is-deep", activeVideo === 0);
+      document.querySelectorAll(".video-stack video").forEach((video, index) => {
+        video.classList.toggle("is-active", index === activeVideo);
+      });
+      document.querySelectorAll("[data-switch]").forEach(button => {
+        button.classList.toggle("is-active", Number(button.dataset.switch) === activeVideo);
+      });
+      document.querySelectorAll("[data-mode]").forEach(button => {
+        button.classList.toggle("is-active", Number(button.dataset.mode) === activeVideo);
+      });
+      setText("headline", "");
+      $("headline").innerHTML = content.headline;
+      setText("subtext", content.subtext);
+      content.cards.forEach((card, index) => {
+        setText(`cardLabel${index}`, card[0]);
+        setText(`cardValue${index}`, card[1]);
+        setText(`cardHint${index}`, card[2]);
+      });
+      updateSignalLayer();
+    }
+
+    function renderData() {
+      const row = latestRow || {};
+      const data = metricData(row);
+      const count = latestRecords.length;
+      const liveText = data.live ? "Live health stream connected" : (row.server_time ? "Data paused - waiting for a fresh upload" : "Local cloud waiting for health signals");
+      setText("badgeText", `${liveText} 路 ${count} records`);
+      $("liveDot").classList.toggle("live", data.live);
+      setText("endpointInput", boardEndpoint());
+      $("endpointInput").value = boardEndpoint();
+      setText("statA", `${count} Records`);
+      setText("statB", `HR ${data.hr == null ? "--" : fmt(data.hr)} BPM`);
+      setText("statC", `SpO2 ${data.spo2 == null ? "--" : fmt(data.spo2)}%`);
+      setText("statD", data.live ? "Cloud Live" : (row.server_time ? "Cloud Paused" : "Cloud Idle"));
+      renderMode();
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/history", { cache: "no-store" });
+        const records = await response.json();
+        latestRecords = Array.isArray(records) ? records : [];
+        latestRow = latestRecords[latestRecords.length - 1] || {};
+        renderData();
+      } catch (error) {
+        setText("badgeText", "Cloud connection error");
+        $("liveDot").classList.remove("live");
+      }
+    }
+
+    async function copyEndpoint() {
+      const text = boardEndpoint();
+      try {
+        await navigator.clipboard.writeText(text);
+        setText("badgeText", `Upload URL copied 路 ${text}`);
+      } catch (error) {
+        setText("badgeText", text);
+      }
+    }
+
+    function openMenu() {
+      app.classList.add("menu-open");
+      $("mobileMenu").setAttribute("aria-hidden", "false");
+    }
+
+    function closeMenu() {
+      app.classList.remove("menu-open");
+      $("mobileMenu").setAttribute("aria-hidden", "true");
+    }
+
+    function setupActions() {
+      $("copyEndpoint").addEventListener("click", copyEndpoint);
+      const navCopy = $("navCopy");
+      if (navCopy) navCopy.addEventListener("click", copyEndpoint);
+      $("mobileCopy").addEventListener("click", () => {
+        copyEndpoint();
+        closeMenu();
+      });
+      $("mobileToggle").addEventListener("click", () => {
+        app.classList.contains("menu-open") ? closeMenu() : openMenu();
+      });
+      window.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
+      });
+    }
+
+    function enterCloud() {
+      app.classList.add("is-authenticated");
+      const login = $("loginScreen");
+      if (login) login.setAttribute("aria-hidden", "true");
+      const active = document.querySelector(".video-stack video.is-active");
+      playVideo(active);
+      drawSignalFrame(performance.now());
+    }
+
+    function readCredentials() {
+      runtimeCredentials = { ...fixedCredentials };
+      try {
+        localStorage.removeItem(credentialStoreKey);
+        localStorage.removeItem("edgi-health-cloud-credentials");
+      } catch (error) {}
+      return runtimeCredentials;
+    }
+
+    function saveCredentials(user, pass) {
+      runtimeCredentials = { ...fixedCredentials };
+      return runtimeCredentials;
+    }
+
+    function setLoginMessage(text, state = "") {
+      const message = $("loginMessage");
+      if (!message) return;
+      message.textContent = text || "";
+      message.classList.toggle("is-error", state === "error");
+      message.classList.toggle("is-ok", state === "ok");
+    }
+
+    function setCredentialPanelOpen(open) {
+      const panel = $("credentialPanel");
+      const toggle = $("credentialToggle");
+      if (!panel) return;
+      panel.classList.toggle("is-open", open);
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
+      if (toggle) toggle.textContent = open ? "鏀惰捣璁剧疆" : "淇敼璐﹀彿/瀵嗙爜";
+    }
+
+    function syncLoginInputs() {
+      const credentials = readCredentials();
+      const loginUser = $("loginUser");
+      const loginPass = $("loginPass");
+      const credentialUser = $("credentialUser");
+      const credentialPass = $("credentialPass");
+      const credentialPassConfirm = $("credentialPassConfirm");
+
+      if (loginUser) loginUser.value = credentials.user;
+      if (loginPass) loginPass.value = credentials.pass;
+      if (credentialUser) credentialUser.value = credentials.user;
+      if (credentialPass) credentialPass.value = "";
+      if (credentialPassConfirm) credentialPassConfirm.value = "";
+    }
+
+    function setupLogin() {
+      const form = $("loginForm");
+      if (!form) {
+        enterCloud();
+        return;
+      }
+      const toggle = $("credentialToggle");
+      const save = $("credentialSave");
+      const cancel = $("credentialCancel");
+      const panel = $("credentialPanel");
+      const settingsRow = document.querySelector(".login-settings-row");
+
+      if (settingsRow) settingsRow.style.display = "none";
+      if (panel) panel.style.display = "none";
+
+      syncLoginInputs();
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const credentials = readCredentials();
+        const user = ($("loginUser")?.value || "").trim();
+        const pass = $("loginPass")?.value || "";
+
+        if (user === credentials.user && pass === credentials.pass) {
+          setLoginMessage("鐧诲綍鎴愬姛锛屾鍦ㄨ繘鍏ヤ簯绔洃娴嬨€?, "ok");
+          enterCloud();
+          return;
+        }
+
+        setLoginMessage("璐﹀彿鎴栧瘑鐮佷笉姝ｇ‘锛岃閲嶆柊杈撳叆銆?, "error");
+      });
+
+      if (toggle && panel) {
+        toggle.addEventListener("click", () => {
+          const open = !panel.classList.contains("is-open");
+          syncLoginInputs();
+          setCredentialPanelOpen(open);
+          setLoginMessage(open ? "淇敼鍚庝細淇濆瓨鍦ㄦ湰鏈烘祻瑙堝櫒涓€? : "");
+        });
+      }
+
+      if (cancel) {
+        cancel.addEventListener("click", () => {
+          syncLoginInputs();
+          setCredentialPanelOpen(false);
+          setLoginMessage("");
+        });
+      }
+
+      if (save) {
+        save.addEventListener("click", () => {
+          const user = ($("credentialUser")?.value || "").trim();
+          const pass = $("credentialPass")?.value || "";
+          const confirm = $("credentialPassConfirm")?.value || "";
+
+          if (user.length < 2) {
+            setLoginMessage("璐﹀彿鑷冲皯闇€瑕?2 涓瓧绗︺€?, "error");
+            return;
+          }
+          if (pass.length < 4) {
+            setLoginMessage("瀵嗙爜鑷冲皯闇€瑕?4 浣嶃€?, "error");
+            return;
+          }
+          if (pass !== confirm) {
+            setLoginMessage("涓ゆ杈撳叆鐨勫瘑鐮佷笉涓€鑷淬€?, "error");
+            return;
+          }
+
+          saveCredentials(user, pass);
+          syncLoginInputs();
+          setCredentialPanelOpen(false);
+          setLoginMessage("璐﹀彿鍜屽瘑鐮佸凡鏇存柊銆?, "ok");
+        });
+      }
+    }
+
+    setupVideos();
+    setupSwitcher();
+    setupActions();
+    setupLogin();
+    renderData();
+    refresh();
+    waveAnimation = requestAnimationFrame(animateSignals);
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,34 @@
+﻿# Build outputs
+build/
+Debug/
+*.elf
+*.hex
+*.bin
+*.map
+*.axf
+*.o
+*.obj
+.sconsign.dblite*
+
+# Toolchains / vendor SDKs not included in public repo
+tools/
+libraries/
+
+# IDE / caches
+.settings/
+.metadata/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# Runtime data and logs
+*.log
+*.jsonl
+*.csv
+health_data.*
+
+# Archives
+*.rar
+*.zip
+*.7z
